@@ -84,6 +84,7 @@ def run_tests(excel_file=DEFAULT_EXCEL_FILE, url=DEFAULT_URL):
             sys.exit(1)
 
         # Iterate over test cases, starting from row 2
+        prev_output = ""
         for row in range(header_row + 1, sheet.max_row + 1):
             input_text = sheet.cell(row=row, column=col_input).value
             expected_output = sheet.cell(row=row, column=col_expected).value
@@ -113,11 +114,11 @@ def run_tests(excel_file=DEFAULT_EXCEL_FILE, url=DEFAULT_URL):
                 # Click Transliterate
                 transliterate_button.click()
 
-                # Wait 5 seconds after clicking as per requirements
-                time.sleep(5)
-
-                # Capture actual output
+                # Wait 8 seconds to guarantee the site has time to translate
+                page.wait_for_timeout(8000)
+                
                 actual_output_str = str(output_area.input_value()).strip()
+                prev_output = actual_output_str
 
                 # Write to Actual output column
                 sheet.cell(row=row, column=col_actual, value=actual_output_str)
